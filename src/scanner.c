@@ -64,7 +64,8 @@ bool tree_sitter_scss_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
 
     if (valid_symbols[CONCAT]) {
-        if (iswalnum(lexer->lookahead) || lexer->lookahead == '#' || lexer->lookahead == '-') {
+        if (iswalnum(lexer->lookahead) || lexer->lookahead == '#' || lexer->lookahead == '-' ||
+            lexer->lookahead == '_') {
             lexer->result_symbol = CONCAT;
             if (lexer->lookahead == '#') {
                 lexer->mark_end(lexer);
@@ -105,7 +106,8 @@ bool tree_sitter_scss_external_scanner_scan(void *payload, TSLexer *lexer, const
         }
         if (lexer->lookahead == ':') {
             advance(lexer);
-            if (lexer->lookahead == ':') {
+            // Sass reads `name: {` and `name: value {` as nested properties, not as a selector.
+            if (lexer->lookahead == ':' || lexer->lookahead == '{' || iswspace(lexer->lookahead)) {
                 return false;
             }
             lexer->mark_end(lexer);

@@ -1,0 +1,221 @@
+================================
+Nested properties
+================================
+
+.box {
+  font: {
+    family: serif;
+    size: 2px;
+  }
+  margin: 0 { left: 1px; }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (block
+          (declaration
+            (property_name)
+            (plain_value))
+          (declaration
+            (property_name)
+            (integer_value
+              (unit)))))
+      (declaration
+        (property_name)
+        (integer_value)
+        (block
+          (declaration
+            (property_name)
+            (integer_value
+              (unit))))))))
+
+================================
+Include with a spread argument list
+================================
+
+@include stack($layers...);
+@include stack(
+  $first,
+  $rest...
+);
+
+---
+
+(stylesheet
+  (include_statement
+    (identifier)
+    (arguments
+      (argument
+        (variable))))
+  (include_statement
+    (identifier)
+    (arguments
+      (argument
+        (variable))
+      (argument
+        (variable)))))
+
+================================
+Comma-separated import
+================================
+
+@import 'base', 'grid';
+
+---
+
+(stylesheet
+  (import_statement
+    (string_value
+      (string_content))
+    (string_value
+      (string_content))))
+
+================================
+Global assignments
+================================
+
+$tone: red !global;
+.box { $gap: 2px !default !global; }
+
+---
+
+(stylesheet
+  (declaration
+    (property_name)
+    (plain_value)
+    (global))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))
+        (default)
+        (global)))))
+
+================================
+Forward hiding and showing variables
+================================
+
+@forward 'tokens' hide $tone, gap;
+@forward 'tokens' show mix, $gap;
+
+---
+
+(stylesheet
+  (forward_statement
+    (string_value
+      (string_content))
+    (visibility_clause
+      (visibility_parameters
+        (variable)
+        (identifier))))
+  (forward_statement
+    (string_value
+      (string_content))
+    (visibility_clause
+      (visibility_parameters
+        (identifier)
+        (variable)))))
+
+================================
+At-root with selectors and queries
+================================
+
+@at-root .h {}
+.box { @at-root .a .b:hover, &-x { c: d; } }
+@at-root #{&}__item { c: d; }
+@at-root (without: media) { c: d; }
+@at-root { .h {} }
+
+---
+
+(stylesheet
+  (at_root_statement
+    (selectors
+      (class_selector
+        (class_name)))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (at_root_statement
+        (selectors
+          (pseudo_class_selector
+            (descendant_selector
+              (class_selector
+                (class_name))
+              (class_selector
+                (class_name)))
+            (class_name))
+          (class_selector
+            (nesting_selector)
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))))
+  (at_root_statement
+    (selectors
+      (tag_name
+        (interpolation
+          (nesting_selector))
+        (identifier)))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (at_root_statement
+    (map_value
+      (plain_value)
+      (plain_value))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (at_root_statement
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block)))))
+
+================================
+Page pseudo-classes
+================================
+
+@page :first { margin: 1cm; }
+@page wide :left {}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (pseudo_class_selector
+      (class_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))))
+  (at_rule
+    (at_keyword)
+    (pseudo_class_selector
+      (tag_name)
+      (class_name))
+    (block)))

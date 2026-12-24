@@ -14,6 +14,9 @@ module.exports = grammar(CSS, {
 
   externals: ($, original) => original.concat([$._concat]),
 
+  // `@at-root #{...} {`: a lone interpolation, or the start of a longer selector.
+  conflicts: ($) => [[$.at_root_statement, $._concatenated_identifier]],
+
   rules: {
     _top_level_item: ($, original) =>
       choice(
@@ -108,13 +111,33 @@ module.exports = grammar(CSS, {
       seq(
         alias(choice($.identifier, $.variable, $._concatenated_identifier), $.property_name),
         ":",
-        $._value,
-        repeat(seq(optional(","), $._value)),
-        optional($.important),
-        ";",
+        // A block in place of or after the value makes it a nested property: `margin: 0 { left: 1px; }`.
+        choice(
+          seq($._value, repeat(seq(optional(","), $._value)), optional($.important), choice(";", $.block)),
+          $.block,
+        ),
       ),
 
     default: (_) => "!default",
+    global: (_) => "!global",
+
+    // Comma-separated imports, or one import followed by media queries.
+    import_statement: ($) => seq("@import", $._value, choice(repeat1(seq(",", $._value)), sep(",", $._query)), ";"),
+
+    at_rule: ($) =>
+      seq(
+        $.at_keyword,
+        sep(",", choice($._query, alias($._page_selector, $.pseudo_class_selector))),
+        choice(";", $.block),
+      ),
+
+    // `@page :first` and `@page wide :left`.
+    _page_selector: ($) =>
+      seq(
+        optional(alias($.identifier, $.tag_name)),
+        alias($._pseudo_class_selector_colon, ":"),
+        alias($.identifier, $.class_name),
+      ),
 
     // Media queries
 
@@ -134,6 +157,7 @@ module.exports = grammar(CSS, {
             $.map_value,
             $.unary_expression,
             $.default,
+            $.global,
           ),
         ),
         $.variable,
@@ -170,7 +194,7 @@ module.exports = grammar(CSS, {
 
     visibility_clause: ($) => seq(choice("hide", "show"), $.visibility_parameters),
 
-    visibility_parameters: ($) => sep1(",", $.identifier),
+    visibility_parameters: ($) => sep1(",", choice($.identifier, $.variable)),
 
     forward_statement: ($) =>
       seq("@forward", $._value, optional($.as_clause), optional($.visibility_clause), optional($.with_clause), ";"),
@@ -180,10 +204,10 @@ module.exports = grammar(CSS, {
     include_statement: ($) =>
       seq("@include", $.identifier, optional(alias($._include_arguments, $.arguments)), choice($.block, ";")),
 
-    _include_arguments: ($) =>
-      seq(token.immediate("("), sep(",", alias($._include_argument, $.argument)), token.immediate(")")),
+    _include_arguments: ($) => seq(token.immediate("("), sep(",", alias($._include_argument, $.argument)), ")"),
 
-    _include_argument: ($) => seq(optional(seq(field("name", $.variable), ":")), field("value", $._value)),
+    _include_argument: ($) =>
+      seq(optional(seq(field("name", $.variable), ":")), field("value", $._value), optional("...")),
 
     function_statement: ($) => seq("@function", field("name", $.identifier), optional($.parameters), $.block),
 
@@ -201,7 +225,8 @@ module.exports = grammar(CSS, {
 
     debug_statement: ($) => seq("@debug", $._value, ";"),
 
-    at_root_statement: ($) => seq("@at-root", $._value, $.block),
+    at_root_statement: ($) =>
+      seq("@at-root", optional(choice($.selectors, prec.dynamic(1, $.interpolation), $.map_value)), $.block),
 
     if_statement: ($) =>
       seq("@if", field("condition", $._value), $.block, repeat($.else_if_clause), optional($.else_clause)),
