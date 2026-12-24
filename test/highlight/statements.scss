@@ -1,0 +1,14 @@
+@if $dark {
+// <- keyword.conditional
+  a { color: white; }
+} @else {
+//^ keyword.conditional
+  a { color: black; }
+}
+
+.card { @extend %interactive; }
+//      ^ keyword
+//              ^ variable
+
+@include button(1px);
+// <- keyword.import

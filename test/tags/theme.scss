@@ -1,0 +1,17 @@
+$primary: #333;
+// <- definition.variable
+
+@mixin button($radius) {
+//     ^ definition.macro
+  border-radius: $radius;
+}
+
+@function double($n) {
+//        ^ definition.function
+  @return $n * 2;
+}
+
+%message-shared {
+// <- definition.class
+  padding: 10px;
+}

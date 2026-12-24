@@ -1,0 +1,33 @@
+====================
+Block comments with runs of asterisks
+====================
+
+/**/
+/***/
+/* a **/
+a { b: c; /* b * / **/ }
+
+---
+
+(stylesheet
+  (comment)
+  (comment)
+  (comment)
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (comment))))
+
+====================
+Unterminated block comment ending in asterisks
+:error
+====================
+
+a { b: c; }
+/* a **
+
+---

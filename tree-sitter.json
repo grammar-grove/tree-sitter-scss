@@ -1,0 +1,31 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "scss",
+      "camelcase": "SCSS",
+      "title": "Scss",
+      "scope": "source.scss",
+      "file-types": ["scss"],
+      "injection-regex": "^scss$",
+      "class-name": "TreeSitterScss",
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm"
+    }
+  ],
+  "metadata": {
+    "version": "2.0.2",
+    "license": "MIT",
+    "description": "SCSS grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Amaan Qureshi",
+        "email": "amaanq12@gmail.com",
+        "url": ""
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-scss"
+    }
+  }
+}
