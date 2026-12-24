@@ -187,7 +187,7 @@ module.exports = grammar(CSS, {
       choice(
         seq($.at_keyword, sep(",", choice($._query, $.call_expression, $._named_query)), choice(";", $.block)),
         // Its own branch so that `wide:left` is not read as one query word.
-        seq(alias(token(prec(3, "@page")), $.at_keyword), sep(",", $._page), $.block),
+        seq(alias("@page", $.at_keyword), sep(",", $._page), $.block),
       ),
 
     _page: ($) => choice(alias($.identifier, $.tag_name), alias($._page_selector, $.pseudo_class_selector)),

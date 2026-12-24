@@ -604,15 +604,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "TOKEN",
-                "content": {
-                  "type": "PREC",
-                  "value": 3,
-                  "content": {
-                    "type": "STRING",
-                    "value": "@page"
-                  }
-                }
+                "type": "STRING",
+                "value": "@page"
               },
               "named": true,
               "value": "at_keyword"

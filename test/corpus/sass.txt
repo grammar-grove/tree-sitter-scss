@@ -644,3 +644,17 @@ Stray semicolon in a block
           (declaration
             (property_name)
             (integer_value)))))))
+
+==================================
+An at rule that starts like @page
+==================================
+
+@page-gutter 1px;
+
+---
+
+(stylesheet
+  (postcss_statement
+    (at_keyword)
+    (integer_value
+      (unit))))
