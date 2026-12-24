@@ -13,16 +13,24 @@ static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
 
-// Advances to the `{`, `;` or `}` that ends a selector or declaration. The braces of `#{...}` interpolations,
-// strings and block comments do not end it.
-static void find_terminator(TSLexer *lexer) {
+// A declaration cannot hold this many colons outside brackets and strings, so a line that does is a selector list.
+#define MAX_COLONS 256
+
+// Reads ahead to the `{`, `;` or `}` that ends a selector or declaration and tells whether it is the `{` of a selector.
+// The braces of `#{...}` interpolations, strings and comments do not end it. Each `a:hover` in a selector list reads
+// ahead again, so the read stops after MAX_COLONS colons to keep a long list from taking quadratic time.
+static bool is_selector_ahead(TSLexer *lexer) {
     int32_t quote = 0;
     uint32_t depth = 0;
     uint32_t parens = 0;
+    uint32_t colons = 0;
     while (!lexer->eof(lexer)) {
         int32_t c = lexer->lookahead;
         if (depth == 0 && !quote && (c == '{' || c == ';' || c == '}')) {
-            return;
+            return c == '{';
+        }
+        if (c == ':' && depth == 0 && parens == 0 && !quote && ++colons > MAX_COLONS) {
+            return true;
         }
         advance(lexer);
         if (c == '#' && lexer->lookahead == '{') {
@@ -56,6 +64,7 @@ static void find_terminator(TSLexer *lexer) {
             }
         }
     }
+    return false;
 }
 
 void *tree_sitter_scss_external_scanner_create() { return NULL; }
@@ -105,8 +114,7 @@ bool tree_sitter_scss_external_scanner_scan(void *payload, TSLexer *lexer, const
             if (iswspace(lexer->lookahead)) {
                 return false;
             }
-            find_terminator(lexer);
-            return lexer->lookahead == '{';
+            return is_selector_ahead(lexer);
         }
     }
 
@@ -122,8 +130,7 @@ bool tree_sitter_scss_external_scanner_scan(void *payload, TSLexer *lexer, const
             }
             lexer->mark_end(lexer);
             // We need a { to be a pseudo class selector, a ; indicates a property
-            find_terminator(lexer);
-            if (lexer->lookahead == '{') {
+            if (is_selector_ahead(lexer)) {
                 lexer->result_symbol = PSEUDO_CLASS_SELECTOR_COLON;
                 return true;
             }

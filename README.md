@@ -21,8 +21,6 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 - Only the `.scss` syntax is parsed, not the indented `.sass` syntax, which is another language.
 - Templates that generate SCSS (such as ERB `<%= ... %>` in `.scss.erb` files) need their template language run first.
-- To tell `a:hover {` from `name:value;` the scanner reads ahead to the next `{`, `;` or `}`. A generated line with
-  thousands of colons before the next of these takes quadratic time (20,000 colons: about 7 seconds).
 
 ## Develop
 
