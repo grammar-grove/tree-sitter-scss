@@ -557,8 +557,7 @@ Mixins with interpolations and content
         (interpolation
           (variable))
         (block
-          (at_rule
-            (at_keyword)))))))
+          (content_statement))))))
 
 =================================
 Mixins with at-root
@@ -587,8 +586,7 @@ Mixins with at-root
               (nesting_selector)
               (variable))))
         (block
-          (at_rule
-            (at_keyword)))))))
+          (content_statement))))))
 
 =================================
 Placeholders

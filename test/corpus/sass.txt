@@ -1,0 +1,646 @@
+==================================
+Include from a module, with using
+==================================
+
+@include fx.fade();
+@include each-size() using ($size, $name) { a: $size }
+
+---
+
+(stylesheet
+  (include_statement
+    (module)
+    (identifier)
+    (arguments))
+  (include_statement
+    (identifier)
+    (arguments)
+    (using_clause
+      (parameters
+        (parameter
+          (variable))
+        (parameter
+          (variable))))
+    (block
+      (declaration
+        (property_name)
+        (variable)))))
+
+==================================
+Arguments with several values
+==================================
+
+@include shade(inset 0 2px 4px rgba($ink, .2), $edge: 1px !important);
+@include blank();
+
+---
+
+(stylesheet
+  (include_statement
+    (identifier)
+    (arguments
+      (argument
+        (plain_value)
+        (integer_value)
+        (integer_value
+          (unit))
+        (integer_value
+          (unit))
+        (call_expression
+          (function_name)
+          (arguments
+            (variable)
+            (float_value))))
+      (argument
+        (variable)
+        (integer_value
+          (unit))
+        (important))))
+  (include_statement
+    (identifier)
+    (arguments)))
+
+==================================
+Keyword arguments and if()
+==================================
+
+.a {
+  color: color.adjust($ink, $lightness: -2.5%);
+  width: if(sass($wide): 10px; else: 0);
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (variable)
+            (argument
+              (variable)
+              (float_value
+                (unit))))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (argument
+              (call_expression
+                (function_name)
+                (arguments
+                  (variable)))
+              (integer_value
+                (unit)))
+            (argument
+              (plain_value)
+              (integer_value))))))))
+
+==================================
+Statements without a final semicolon
+==================================
+
+.a { @include reset }
+.b { $gap: 2px }
+@function two() { @return 2 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (include_statement
+        (identifier))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))))
+  (function_statement
+    (identifier)
+    (parameters)
+    (block
+      (return_statement
+        (integer_value)))))
+
+==================================
+Empty lists and trailing commas
+==================================
+
+$none: ();
+$one: (a,);
+$sizes: (sm: 1px 2px, md: 3px,);
+
+---
+
+(stylesheet
+  (declaration
+    (property_name)
+    (list_value))
+  (declaration
+    (property_name)
+    (list_value
+      (plain_value)))
+  (declaration
+    (property_name)
+    (map_value
+      (plain_value)
+      (integer_value
+        (unit))
+      (integer_value
+        (unit))
+      (plain_value)
+      (integer_value
+        (unit)))))
+
+==================================
+Modulo and percentage
+==================================
+
+.a { left: $i % 2; top: 10 % 3; width: 50%; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (binary_expression
+          (variable)
+          (integer_value)))
+      (declaration
+        (property_name)
+        (binary_expression
+          (integer_value)
+          (integer_value)))
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))))))
+
+==================================
+Extend optionally
+==================================
+
+.a { @extend .b !optional; @extend %p-#{$k}; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (extend_statement
+        (class_selector
+          (class_name))
+        (optional))
+      (extend_statement
+        (placeholder
+          (identifier)
+          (interpolation
+            (variable)))))))
+
+==================================
+Loop up to a bound
+==================================
+
+@for $i from 1 to $n { .m { order: $i } }
+
+---
+
+(stylesheet
+  (for_statement
+    (variable)
+    (integer_value)
+    (variable)
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (variable)))))))
+
+==================================
+Content with arguments
+==================================
+
+@mixin each-size { @content($size); }
+
+---
+
+(stylesheet
+  (mixin_statement
+    (identifier)
+    (block
+      (content_statement
+        (arguments
+          (argument
+            (variable)))))))
+
+==================================
+Text after an interpolation
+==================================
+
+.icon-#{$name}-24px, .w-#{$k}\.5 { top: 0 }
+.a { b: var(--tone-#{$level}-ink); }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name
+          (identifier)
+          (interpolation
+            (variable))
+          (identifier)))
+      (class_selector
+        (class_name
+          (identifier)
+          (interpolation
+            (variable))
+          (identifier))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (identifier)
+            (interpolation
+              (variable))
+            (identifier)))))))
+
+==================================
+Escaped names
+==================================
+
+.sm\:block, .top\@md { top: \9; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name))
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))
+
+==================================
+Selector before an interpolation
+==================================
+
+select[multiple]#{$suffix} { top: 0 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (suffixed_selector
+        (attribute_selector
+          (tag_name)
+          (attribute_name))
+        (interpolation
+          (variable))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Pseudo classes with selectors and offsets
+==================================
+
+li:nth-child(n+2):not(:checked) { top: 0 }
+.a:has(input:disabled) { top: 0 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (pseudo_class_selector
+          (tag_name)
+          (class_name)
+          (arguments
+            (plain_value)))
+        (class_name)
+        (arguments
+          (pseudo_class_selector
+            (class_name)))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (class_selector
+          (class_name))
+        (class_name)
+        (arguments
+          (pseudo_class_selector
+            (tag_name)
+            (class_name)))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Keyframes with interpolated name and percentages
+==================================
+
+@keyframes #{$prefix}-spin { 0%, 100% { top: 0 } 12.5% { top: 1px } }
+
+---
+
+(stylesheet
+  (keyframes_statement
+    (keyframes_name
+      (interpolation
+        (variable))
+      (identifier))
+    (keyframe_block_list
+      (keyframe_block
+        (integer_value
+          (unit))
+        (integer_value
+          (unit))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))
+      (keyframe_block
+        (float_value
+          (unit))
+        (block
+          (declaration
+            (property_name)
+            (integer_value
+              (unit))))))))
+
+==================================
+Range queries and named containers
+==================================
+
+@media (width >= $min) and (width < 900px) { a { top: 0 } }
+@media $phone { a { top: 0 } }
+@container side (min-width: 20em) { a { top: 0 } }
+@container #{$name} (width >= 20em) and (width < 40em) { a { top: 0 } }
+
+---
+
+(stylesheet
+  (media_statement
+    (binary_query
+      (parenthesized_query
+        (binary_expression
+          (plain_value)
+          (variable)))
+      (parenthesized_query
+        (binary_expression
+          (plain_value)
+          (integer_value
+            (unit)))))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (media_statement
+    (variable)
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (at_rule
+    (at_keyword)
+    (keyword_query)
+    (feature_query
+      (feature_name)
+      (integer_value
+        (unit)))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (at_rule
+    (at_keyword)
+    (interpolation
+      (variable))
+    (binary_query
+      (parenthesized_query
+        (binary_expression
+          (plain_value)
+          (integer_value
+            (unit))))
+      (parenthesized_query
+        (binary_expression
+          (plain_value)
+          (integer_value
+            (unit)))))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value)))))))
+
+==================================
+Page selectors
+==================================
+
+@page wide:left { margin: 0 }
+@page wide :right { margin: 0 }
+@page :first { margin: 0 }
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (pseudo_class_selector
+      (tag_name)
+      (class_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (at_rule
+    (at_keyword)
+    (pseudo_class_selector
+      (tag_name)
+      (class_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (at_rule
+    (at_keyword)
+    (pseudo_class_selector
+      (class_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Unquoted url holding a semicolon
+==================================
+
+.a { b: url(data:image/png;base64,AAAA); c: url($file); d: url(if($x, "a", "b")); }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (variable))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (call_expression
+              (function_name)
+              (arguments
+                (variable)
+                (string_value
+                  (string_content))
+                (string_value
+                  (string_content))))))))))
+
+==================================
+Legacy filter with quoted interpolation
+==================================
+
+.a { filter: progid:Fx.gradient(from='#{$a}', kind=1); }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (string_value
+              (interpolation
+                (variable)))
+            (plain_value)))))))
+
+==================================
+Line comment before a block
+==================================
+
+a:hover, // was; once
+b { top: 0 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name))
+      (js_comment)
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Stray semicolon in a block
+==================================
+
+.a { x: { y: 1 }; ; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (block
+          (declaration
+            (property_name)
+            (integer_value)))))))

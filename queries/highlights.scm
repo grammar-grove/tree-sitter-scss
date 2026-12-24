@@ -74,3 +74,31 @@
 
 (include_statement
   (identifier) @function)
+
+(at_keyword) @keyword
+
+[
+  "@charset"
+  "@content"
+  "@keyframes"
+  "@media"
+  "@namespace"
+  "@supports"
+  "as"
+  "hide"
+  "show"
+  "to"
+  "using"
+  "with"
+] @keyword
+
+"@import" @keyword.import
+
+(module) @module
+
+[
+  (default)
+  (global)
+  (important)
+  (optional)
+] @keyword.modifier

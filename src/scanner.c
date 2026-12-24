@@ -18,6 +18,7 @@ static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
 static void find_terminator(TSLexer *lexer) {
     int32_t quote = 0;
     uint32_t depth = 0;
+    uint32_t parens = 0;
     while (!lexer->eof(lexer)) {
         int32_t c = lexer->lookahead;
         if (depth == 0 && !quote && (c == '{' || c == ';' || c == '}')) {
@@ -29,6 +30,15 @@ static void find_terminator(TSLexer *lexer) {
             depth++;
         } else if (c == '}' && depth > 0) {
             depth--;
+        } else if (c == '(' && !quote) {
+            parens++;
+        } else if (c == ')' && !quote && parens > 0) {
+            parens--;
+        } else if (c == '/' && lexer->lookahead == '/' && !quote && parens == 0) {
+            // A line comment, but not the `//` of `url(//host)`.
+            while (!lexer->eof(lexer) && lexer->lookahead != '\n') {
+                advance(lexer);
+            }
         } else if (c == '\\' && !lexer->eof(lexer)) {
             advance(lexer);
         } else if (quote) {
@@ -65,7 +75,7 @@ bool tree_sitter_scss_external_scanner_scan(void *payload, TSLexer *lexer, const
 
     if (valid_symbols[CONCAT]) {
         if (iswalnum(lexer->lookahead) || lexer->lookahead == '#' || lexer->lookahead == '-' ||
-            lexer->lookahead == '_') {
+            lexer->lookahead == '_' || lexer->lookahead == '\\' || lexer->lookahead >= 0x80) {
             lexer->result_symbol = CONCAT;
             if (lexer->lookahead == '#') {
                 lexer->mark_end(lexer);
