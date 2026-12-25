@@ -1,0 +1,285 @@
+==============================
+Namespaced variable assignment
+==============================
+
+m.$flag: false;
+a { sass-utils.$x: 1; b: m-2.$v; }
+
+---
+
+(stylesheet
+  (declaration
+    (property_name)
+    (plain_value))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))
+      (declaration
+        (property_name)
+        (plain_value)))))
+
+=========================================
+Value lists in at-rules and interpolation
+=========================================
+
+@function f($v) { @return red($v), green($v), blue($v); }
+@function g() { @return box-shadow #{$a} #{$b} }
+@error #{'Unrecognized:'} $version;
+a { b: #{transform $duration ease}; }
+
+---
+
+(stylesheet
+  (function_statement
+    (identifier)
+    (parameters
+      (parameter
+        (variable)))
+    (block
+      (return_statement
+        (call_expression
+          (function_name)
+          (arguments
+            (variable)))
+        (call_expression
+          (function_name)
+          (arguments
+            (variable)))
+        (call_expression
+          (function_name)
+          (arguments
+            (variable))))))
+  (function_statement
+    (identifier)
+    (parameters)
+    (block
+      (return_statement
+        (plain_value)
+        (interpolation
+          (variable))
+        (interpolation
+          (variable)))))
+  (error_statement
+    (interpolation
+      (string_value
+        (string_content)))
+    (variable))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (interpolation
+          (plain_value)
+          (variable)
+          (plain_value))))))
+
+===================================
+Space-separated list in parentheses
+===================================
+
+$a: (solid hollow clear);
+@each $x in (a b, c d) {}
+
+---
+
+(stylesheet
+  (declaration
+    (property_name)
+    (list_value
+      (plain_value)
+      (plain_value)
+      (plain_value)))
+  (each_statement
+    (variable)
+    (list_value
+      (plain_value)
+      (plain_value)
+      (plain_value)
+      (plain_value))
+    (block)))
+
+=============================
+Extending a list of selectors
+=============================
+
+a { @extend .b, %c !optional; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (extend_statement
+        (class_selector
+          (class_name))
+        (placeholder
+          (identifier))
+        (optional)))))
+
+=================================================
+Interpolation in keyframe selectors and nth-child
+=================================================
+
+@keyframes x { #{$p}% { top: 0 } }
+a:nth-child(#{$i}n + 1) {}
+
+---
+
+(stylesheet
+  (keyframes_statement
+    (keyframes_name)
+    (keyframe_block_list
+      (keyframe_block
+        (interpolation
+          (variable))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (tag_name)
+        (class_name)
+        (arguments
+          (interpolation
+            (variable))
+          (identifier)
+          (plain_value))))
+    (block)))
+
+==============================================
+Layer names, style queries and attribute flags
+==============================================
+
+@layer framework.base, theme;
+@container style(--a: 1) and (width > 1px) {}
+a[href="x" i] {}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (keyword_query)
+    (keyword_query))
+  (at_rule
+    (at_keyword)
+    (binary_query
+      (function_query
+        (function_name)
+        (feature_name)
+        (integer_value))
+      (parenthesized_query
+        (binary_expression
+          (plain_value)
+          (integer_value
+            (unit)))))
+    (block))
+  (rule_set
+    (selectors
+      (attribute_selector
+        (tag_name)
+        (attribute_name)
+        (string_value
+          (string_content))
+        (attribute_flag)))
+    (block)))
+
+================
+Deep combinators
+================
+
+.a >>> .b /deep/ .c {}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (child_selector
+        (child_selector
+          (class_selector
+            (class_name))
+          (class_selector
+            (class_name)))
+        (class_selector
+          (class_name))))
+    (block)))
+
+================================================================
+Grid line names, empty custom property and important in capitals
+================================================================
+
+a { grid-template-columns: [main-start main-end] 1fr; --e:; b: c !IMPORTANT; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (grid_value
+          (plain_value)
+          (plain_value))
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name))
+      (declaration
+        (property_name)
+        (plain_value)
+        (important)))))
+
+================================
+Interpolation in an unquoted URL
+================================
+
+a { b: url(data:image/svg+xml;charset=utf8,%3Csvg#{$x}%3E); }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)
+            (interpolation
+              (variable))
+            (plain_value)))))))
+
+================================
+Empty statement at the top level
+================================
+
+a {} ;
+b {};
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block)))

@@ -42,6 +42,8 @@ module.exports = grammar(CSS, {
         $.for_statement,
         $.while_statement,
         $.content_statement,
+        // Sass skips an empty statement.
+        ";",
       ),
 
     _block_item: ($, original) =>
@@ -81,7 +83,9 @@ module.exports = grammar(CSS, {
       ),
 
     keyframe_block: ($) =>
-      seq(sep1(",", choice($.from, $.to, $.integer_value, $.float_value, $.interpolation)), $.block),
+      seq(sep1(",", choice($.from, $.to, $.integer_value, $.float_value, $._interpolated_percentage)), $.block),
+
+    _interpolated_percentage: ($) => seq($.interpolation, optional(token.immediate("%"))),
 
     content_statement: ($) => seq("@content", optional(alias($._include_arguments, $.arguments)), ";"),
 
@@ -154,11 +158,14 @@ module.exports = grammar(CSS, {
         optional($._selector),
         "[",
         alias(choice($.identifier, $._concatenated_identifier, $.namespace_selector), $.attribute_name),
-        optional(seq(choice("=", "~=", "^=", "|=", "*=", "$="), $._value)),
+        optional(seq(choice("=", "~=", "^=", "|=", "*=", "$="), $._value, optional($.attribute_flag))),
         "]",
       ),
 
-    child_selector: ($) => prec.left(seq(optional($._selector), ">", $._selector)),
+    attribute_flag: (_) => choice("i", "I", "s", "S"),
+
+    // `>>>` and `/deep/` are the deep combinators of Vue and early Shadow DOM.
+    child_selector: ($) => prec.left(seq(optional($._selector), choice(">", ">>>", "/deep/"), $._selector)),
 
     sibling_selector: ($) => prec.left(seq(optional($._selector), "~", $._selector)),
 
@@ -174,8 +181,13 @@ module.exports = grammar(CSS, {
         choice(
           seq($._value, repeat(seq(optional(","), $._value)), optional($.important), choice(";", $.block)),
           $.block,
+          // An empty value: `--x:;`.
+          ";",
         ),
       ),
+
+    // `!important` is matched case-insensitively.
+    important: (_) => token(prec(1, /![iI][mM][pP][oO][rR][tT][aA][nN][tT]/)),
 
     default: (_) => "!default",
     global: (_) => "!global",
@@ -186,6 +198,12 @@ module.exports = grammar(CSS, {
     at_rule: ($) =>
       choice(
         seq($.at_keyword, sep(",", choice($._query, $.call_expression, $._named_query)), choice(";", $.block)),
+        // Layer names may be dotted: `@layer framework.base, theme;`.
+        seq(
+          alias("@layer", $.at_keyword),
+          sep(",", alias(choice($.identifier, $._dotted_name), $.keyword_query)),
+          choice(";", $.block),
+        ),
         // Its own branch so that `wide:left` is not read as one query word.
         seq(alias("@page", $.at_keyword), sep(",", $._page), $.block),
       ),
@@ -218,7 +236,19 @@ module.exports = grammar(CSS, {
 
     // Media queries
 
-    _query: ($, original) => choice(original, prec(-1, $.interpolation)),
+    _query: ($, original) => choice(original, prec(-1, $.interpolation), $.function_query),
+
+    // The `style()` and `scroll-state()` tests of `@container`.
+    function_query: ($) =>
+      seq(
+        alias(token(prec(3, choice("style(", "scroll-state("))), $.function_name),
+        choice($._query, seq(alias($.identifier, $.feature_name), ":", repeat1($._value))),
+        ")",
+      ),
+
+    _dotted_name: (_) => token(/-?[a-zA-Z_][a-zA-Z0-9-_]*(\.-?[a-zA-Z_][a-zA-Z0-9-_]*)+/),
+
+    grid_value: ($) => seq("[", $._value, repeat(seq(optional(","), $._value)), "]"),
 
     media_statement: ($) => seq("@media", sep1(",", choice($._query, $.variable)), $.block),
 
@@ -301,7 +331,7 @@ module.exports = grammar(CSS, {
         optional(alias($._include_arguments, $.arguments)),
       ),
 
-    _last_return_statement: ($) => seq("@return", $._value),
+    _last_return_statement: ($) => seq("@return", $._values),
 
     using_clause: ($) => seq("using", $.parameters),
 
@@ -318,18 +348,21 @@ module.exports = grammar(CSS, {
     parameter: ($) =>
       choice(seq($.variable, optional("..."), optional(seq(":", repeat1(field("default", $._value))))), "..."),
 
-    return_statement: ($) => seq("@return", $._value, ";"),
+    return_statement: ($) => seq("@return", $._values, ";"),
+
+    // Values separated by spaces or commas, as in `@return 1px solid, 2px;`.
+    _values: ($) => seq($._value, repeat(seq(optional(","), $._value))),
 
     extend_statement: ($) =>
-      seq("@extend", choice($._value, $.class_selector, $.placeholder), optional($.optional), ";"),
+      seq("@extend", sep1(",", choice($._value, $.class_selector, $.placeholder)), optional($.optional), ";"),
 
     optional: (_) => "!optional",
 
-    error_statement: ($) => seq("@error", $._value, ";"),
+    error_statement: ($) => seq("@error", $._values, ";"),
 
-    warn_statement: ($) => seq("@warn", $._value, ";"),
+    warn_statement: ($) => seq("@warn", $._values, ";"),
 
-    debug_statement: ($) => seq("@debug", $._value, ";"),
+    debug_statement: ($) => seq("@debug", $._values, ";"),
 
     at_root_statement: ($) =>
       seq("@at-root", optional(choice($.selectors, prec.dynamic(1, $.interpolation), $.map_value)), $.block),
@@ -363,10 +396,12 @@ module.exports = grammar(CSS, {
         seq(alias(token(prec(3, "url(")), $.function_name), alias($._url_arguments, $.arguments)),
       ),
 
-    _url_arguments: ($) =>
+    _url_arguments: ($) => seq(choice($._unquoted_url, repeat($._value)), ")"),
+
+    _unquoted_url: ($) =>
       seq(
-        choice(alias(token.immediate(prec(3, /[^)("'#$\s]*[:\/.;,][^)("'#\s]*/)), $.plain_value), repeat($._value)),
-        ")",
+        alias(token.immediate(prec(3, /[^)("'#$\s]*[:\/.;,][^)("'#\s]*/)), $.plain_value),
+        repeat(seq($.interpolation, optional(alias(token.immediate(prec(3, /[^)("'#\s]+/)), $.plain_value)))),
       ),
 
     // Only numbers and selectors: a value word would swallow `input:disabled` in `:has(input:disabled)`.
@@ -378,6 +413,8 @@ module.exports = grammar(CSS, {
         $.integer_value,
         $.float_value,
         $.variable,
+        // `#{$i}n + 2`: the step is read as a name, the offset apart from it.
+        seq($._concatenated_identifier, alias(token(prec(1, /[+-]\s*\d+/)), $.plain_value)),
         // `n+2` of `:nth-child()`.
         alias(token(prec(1, /-?n\s*[+-]\s*\d+/)), $.plain_value),
         alias($._pseudo_sum, $.binary_expression),
@@ -393,13 +430,16 @@ module.exports = grammar(CSS, {
 
     unary_expression: ($) => seq(choice("-", "+", "/", "not"), $._value),
 
-    // `()`, `(a,)`, `(1px 2px, 3px 4px)`.
+    parenthesized_value: ($) => prec(1, seq("(", $._value, ")")),
+
+    // `()`, `(a,)`, `(a b)`, `(1px 2px, 3px 4px)`.
     list_value: ($) =>
       seq(
         "(",
         optional(
           choice(
-            seq(repeat1($._value), ","),
+            // A single value without a comma is a `parenthesized_value`, which takes precedence.
+            seq(repeat1($._value), optional(",")),
             seq(repeat1($._value), repeat1(seq(",", repeat1($._value))), optional(",")),
           ),
         ),
@@ -409,7 +449,7 @@ module.exports = grammar(CSS, {
     map_value: ($) =>
       seq("(", sep1(",", seq(field("key", $._value), ":", repeat1(field("value", $._value)))), optional(","), ")"),
 
-    interpolation: ($) => seq("#{", $._value, "}"),
+    interpolation: ($) => seq("#{", $._values, "}"),
 
     placeholder: ($) => seq("%", choice($.identifier, $._concatenated_identifier)),
 
@@ -446,7 +486,7 @@ module.exports = grammar(CSS, {
     // What follows an interpolation may start with a digit or `-`: `#{$name}-500px`.
     _name_part: ($) => alias(token.immediate(/([a-zA-Z0-9_-]|\\[^\n])+/), $.identifier),
 
-    variable: (_) => /([a-zA-Z_]+\.)?\$[a-zA-Z-_][a-zA-Z0-9-_]*/,
+    variable: (_) => /([a-zA-Z_][a-zA-Z0-9_-]*\.)?\$[a-zA-Z-_][a-zA-Z0-9-_]*/,
 
     plain_value: (_) =>
       token(

@@ -402,6 +402,10 @@
           "named": true
         },
         {
+          "type": "function_query",
+          "named": true
+        },
+        {
           "type": "interpolation",
           "named": true
         },
@@ -431,6 +435,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "attribute_flag",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "attribute_name",
@@ -525,6 +534,10 @@
       "types": [
         {
           "type": "adjacent_sibling_selector",
+          "named": true
+        },
+        {
+          "type": "attribute_flag",
           "named": true
         },
         {
@@ -763,6 +776,10 @@
         },
         {
           "type": "feature_query",
+          "named": true
+        },
+        {
+          "type": "function_query",
           "named": true
         },
         {
@@ -2339,6 +2356,129 @@
     "fields": {}
   },
   {
+    "type": "function_query",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "binary_query",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "color_value",
+          "named": true
+        },
+        {
+          "type": "default",
+          "named": true
+        },
+        {
+          "type": "feature_name",
+          "named": true
+        },
+        {
+          "type": "feature_query",
+          "named": true
+        },
+        {
+          "type": "float_value",
+          "named": true
+        },
+        {
+          "type": "function_name",
+          "named": true
+        },
+        {
+          "type": "function_query",
+          "named": true
+        },
+        {
+          "type": "global",
+          "named": true
+        },
+        {
+          "type": "grid_value",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "important",
+          "named": true
+        },
+        {
+          "type": "integer_value",
+          "named": true
+        },
+        {
+          "type": "interpolation",
+          "named": true
+        },
+        {
+          "type": "keyword_query",
+          "named": true
+        },
+        {
+          "type": "list_value",
+          "named": true
+        },
+        {
+          "type": "map_value",
+          "named": true
+        },
+        {
+          "type": "nesting_selector",
+          "named": true
+        },
+        {
+          "type": "parenthesized_query",
+          "named": true
+        },
+        {
+          "type": "parenthesized_value",
+          "named": true
+        },
+        {
+          "type": "plain_value",
+          "named": true
+        },
+        {
+          "type": "selector_query",
+          "named": true
+        },
+        {
+          "type": "string_value",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "unary_query",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "function_statement",
     "named": true,
     "fields": {
@@ -2693,6 +2833,10 @@
         },
         {
           "type": "float_value",
+          "named": true
+        },
+        {
+          "type": "function_query",
           "named": true
         },
         {
@@ -3288,6 +3432,10 @@
           "named": true
         },
         {
+          "type": "function_query",
+          "named": true
+        },
+        {
           "type": "interpolation",
           "named": true
         },
@@ -3573,6 +3721,10 @@
         },
         {
           "type": "feature_query",
+          "named": true
+        },
+        {
+          "type": "function_query",
           "named": true
         },
         {
@@ -4486,6 +4638,10 @@
           "named": true
         },
         {
+          "type": "function_query",
+          "named": true
+        },
+        {
           "type": "interpolation",
           "named": true
         },
@@ -4633,6 +4789,10 @@
         },
         {
           "type": "feature_query",
+          "named": true
+        },
+        {
+          "type": "function_query",
           "named": true
         },
         {
@@ -5156,6 +5316,10 @@
     "named": false
   },
   {
+    "type": "/deep/",
+    "named": false
+  },
+  {
     "type": ":",
     "named": false
   },
@@ -5189,6 +5353,10 @@
   },
   {
     "type": ">=",
+    "named": false
+  },
+  {
+    "type": ">>>",
     "named": false
   },
   {
@@ -5284,6 +5452,14 @@
     "named": false
   },
   {
+    "type": "I",
+    "named": false
+  },
+  {
+    "type": "S",
+    "named": false
+  },
+  {
     "type": "[",
     "named": false
   },
@@ -5334,6 +5510,10 @@
   },
   {
     "type": "hide",
+    "named": false
+  },
+  {
+    "type": "i",
     "named": false
   },
   {
@@ -5392,6 +5572,10 @@
   {
     "type": "plain_value",
     "named": true
+  },
+  {
+    "type": "s",
+    "named": false
   },
   {
     "type": "selector",
