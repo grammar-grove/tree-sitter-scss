@@ -97,6 +97,7 @@
 (module) @module
 
 [
+  (attribute_flag)
   (default)
   (global)
   (important)
